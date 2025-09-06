@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gift Message Share</title>
+  <style>
+    :root{--glass-bg:rgba(255,255,255,0.14);--glass-brd:rgba(255,255,255,0.35);--shadow:0 10px 40px rgba(0,0,0,.25);--radius:20px}
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:url('HHHH.jpg') center/cover no-repeat fixed;font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial;overflow:hidden;color:#fff; transition: background-image 0.5s ease-in-out;}
+    #settingsBtn{position:fixed;top:20px;right:20px;z-index:10;font-size:28px;cursor:pointer;-webkit-tap-highlight-color:transparent;color:white;filter:drop-shadow(0 2px 4px rgba(0,0,0,.4));transition:transform .2s ease}
+    #settingsBtn:active{transform:scale(.9) rotate(45deg)}
+    .heart{position:fixed;top:-40px;left:40px;font-size:25px;animation:fall linear forwards;pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.3));z-index:2}
+    @keyframes fall{from{transform:translateY(-40px) rotate(0deg);opacity:1}to{transform:translateY(110vh) rotate(360deg);opacity:0}}
+    
+    /* --- बदलाव यहाँ किया गया है --- */
+    #giftClick{position:fixed;left:50%;transform:translateX(-50%);bottom:clamp(6vh,10%,12vh);width:clamp(120px,25vw,250px);height:clamp(100px,20vw,200px);cursor:pointer;z-index:2;}
+    
+    .glass-box{position:fixed;inset:0;display:grid;place-items:center;z-index:3;padding:16px;visibility:hidden;opacity:0;transition:opacity .25s ease,visibility .25s ease}
+    .glass-card{width:min(590px,92vw);background:var(--glass-bg);border:1px solid var(--glass-brd);border-radius:var(--radius);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden;max-height:90vh}
+    .glass-head{padding:12px 14px;display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800}
+    .glass-body{flex:1;padding:12px;overflow-y:auto}
+    #writer .glass-card{height:min(590px,80vh)}
+    textarea{width:100%;height:100%;resize:none;outline:none;border:2px dashed rgba(255,255,255,.45);border-radius:14px;background:rgba(255,255,255,.22);color:#101010;padding:12px;font-size:16px;line-height:1.5}
+    .glass-foot{padding:12px 14px;display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap}
+    .read-card{color:#101010}
+    .read-head{color:#fff}
+    .read-content{background:rgba(255,255,255,.92);padding:16px;white-space:pre-wrap;font-size:16px;line-height:1.6;max-height:65vh;overflow-y:auto;border-top:1px dashed rgba(0,0,0,.08)}
+    #settingsPage .glass-body{padding:8px 16px 16px 16px;color:#fff}
+    .setting-item{display:flex;flex-direction:column;align-items:flex-start;padding:16px 4px;border-bottom:1px solid rgba(255,255,255,0.2);gap:12px}
+    .setting-item:last-child{border-bottom:none}
+    .setting-item-header{width:100%;display:flex;justify-content:space-between;align-items:center}
+    .setting-item-header label{font-weight:600}
+    .bg-tip{font-size:13px;color:rgba(255,255,255,.8);padding:8px 4px 0}
+    .bg-gallery{display:flex;gap:10px;flex-wrap:wrap;width:100%; margin-top: 10px;}
+    .thumb-container{position:relative}
+    .bg-thumb{width:70px;height:70px;border-radius:12px;border:3px solid rgba(255,255,255,.5);cursor:pointer;object-fit:cover;transition:all .2s ease}
+    .bg-thumb.selected{border-color:hotpink;box-shadow:0 0 15px hotpink;transform:scale(1.05)}
+    .remove-thumb{position:absolute;top:-5px;right:-5px;width:22px;height:22px;background:black;color:white;border:1px solid white;border-radius:50%;font-size:14px;font-weight:bold;cursor:pointer;display:grid;place-items:center;line-height:1;padding:0;opacity:.8}
+    .remove-thumb:hover{opacity:1}
+    .add-wallpaper-btn{width:70px;height:70px;border-radius:12px;border:2px dashed #fff;background:rgba(255,255,255,.2);color:#fff;font-size:30px;cursor:pointer;display:grid;place-items:center; flex-shrink: 0;}
+    .btn{padding:10px 14px;border-radius:999px;border:2px solid #fff;background:rgba(255,255,255,.12);color:#fff;font-weight:700;cursor:pointer;outline:none;transition:all .2s ease;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+    .btn:active{transform:scale(.96)}
+    .btn.primary{background:rgba(255,105,180,.9);border-color:#fff;color:#fff}
+    .show{visibility:visible;opacity:1}
+    @media(max-width:480px){.glass-head{font-size:14px}textarea{font-size:15px}.btn{padding:9px 12px;font-size:14px}#settingsBtn{top:15px;right:15px;font-size:24px}}
+    .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:rgba(0,0,0,.75);color:#fff;padding:10px 14px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s ease;z-index:4}
+    .toast.show{opacity:1}
+  </style>
+</head>
+<body>
+
+  <div id="settingsBtn" aria-label="Settings">⚙️</div>
+  <div id="giftClick" aria-label="Open Gift"></div>
+
+  <div id="writer" class="glass-box"><div class="glass-card"><div class="glass-head"><div>Write your message ✍️</div><button class="btn" id="closeWriter">Close</button></div><div class="glass-body"><textarea id="msgInput" placeholder="Apna message yahan likhiye…"></textarea></div><div class="glass-foot"><button class="btn primary" id="copyBtn">Copy Link 🔗</button></div></div></div>
+  <div id="reader" class="glass-box"><div class="glass-card read-card"><div class="glass-head"><div>Your special message 💖</div><button class="btn" id="closeReader">Close</button></div><div id="readContent" class="read-content">…</div></div></div>
+  <div id="settingsPage" class="glass-box"><div class="glass-card"><div class="glass-head"><div>Settings ⚙️</div><button class="btn" id="closeSettings">Close</button></div><div class="glass-body"><div class="setting-item"><div class="setting-item-header"><label>Manage Backgrounds</label><button id="resetBgBtn" class="btn">Reset</button></div><p class="bg-tip"><b>जरूरी:</b> केवल URL से जोड़े गए वॉलपेपर ही लिंक में शेयर किए जा सकते हैं। गैलरी से अपलोड की गई इमेज सिर्फ आपको दिखेगी।</p><div class="bg-gallery" id="bgGalleryContainer"></div></div></div></div></div>
+  <div id="toast" class="toast">Copied!</div>
+
+  <script>
+    const settingsBtn = document.getElementById("settingsBtn");
+    const giftClick = document.getElementById("giftClick");
+    const writer = document.getElementById("writer");
+    const reader = document.getElementById("reader");
+    const msgInput = document.getElementById("msgInput");
+    const readContent = document.getElementById("readContent");
+    const toast = document.getElementById("toast");
+    const settingsPage = document.getElementById("settingsPage");
+    const bgGalleryContainer = document.getElementById("bgGalleryContainer");
+    const resetBgBtn = document.getElementById("resetBgBtn");
+
+    let customWallpapers = [];
+    let heartInterval = null;
+    const params = new URLSearchParams(location.search);
+
+    const show = (el) => { el.classList.add("show"); stopHearts(); };
+    const hide = (el) => { el.classList.remove("show"); startHearts(); };
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2000);
+    }
+
+    function saveWallpapers() {
+      localStorage.setItem("customWallpaperGallery", JSON.stringify(customWallpapers));
+    }
+
+    function loadWallpapers() {
+      const storedWallpapers = localStorage.getItem("customWallpaperGallery");
+      customWallpapers = storedWallpapers ? JSON.parse(storedWallpapers) : [];
+    }
+
+    function setSelectedWallpaper(url) {
+      document.body.style.backgroundImage = `url('${url}')`;
+      localStorage.setItem("selectedAdminWallpaper", url);
+      renderWallpaperGallery();
+    }
+    
+    function renderWallpaperGallery() {
+        const selectedWallpaper = localStorage.getItem("selectedAdminWallpaper");
+        bgGalleryContainer.innerHTML = `
+            <label for="addBgInput" class="add-wallpaper-btn" title="Add from Gallery">+</label>
+            <input type="file" id="addBgInput" accept="image/*" style="display:none;">
+            <button id="addByUrlBtn" class="add-wallpaper-btn" title="Add by URL">🔗</button>
+        `;
+
+        customWallpapers.forEach((url, index) => {
+            const thumbContainer = document.createElement("div");
+            thumbContainer.className = "thumb-container";
+
+            const img = document.createElement("img");
+            img.src = url;
+            img.className = "bg-thumb";
+            if (url === selectedWallpaper) {
+                img.classList.add("selected");
+            }
+            img.dataset.index = index;
+
+            const removeBtn = document.createElement("button");
+            removeBtn.className = "remove-thumb";
+            removeBtn.textContent = "×";
+            removeBtn.dataset.index = index;
+
+            thumbContainer.append(img, removeBtn);
+            bgGalleryContainer.appendChild(thumbContainer);
+        });
+        
+        document.getElementById('addBgInput').addEventListener('change', handleAddFromGallery);
+        document.getElementById('addByUrlBtn').addEventListener('click', handleAddByUrl);
+    }
+
+    function initializePage() {
+      const bgParam = params.get("bg");
+      const msgParam = params.get("msg");
+
+      if (bgParam) {
+        document.body.style.backgroundImage = `url('${decodeURIComponent(bgParam)}')`;
+      } else {
+        const savedWallpaper = localStorage.getItem("selectedAdminWallpaper");
+        if (savedWallpaper) {
+          document.body.style.backgroundImage = `url('${savedWallpaper}')`;
+        }
+      }
+
+      if (msgParam) {
+        readContent.textContent = msgParam;
+        settingsBtn.style.display = "none";
+      } else {
+        loadWallpapers();
+        renderWallpaperGallery();
+      }
+      startHearts();
+    }
+
+    function stopHearts() {
+      clearInterval(heartInterval);
+    }
+
+    function startHearts() {
+      stopHearts();
+      heartInterval = setInterval(() => {
+        if (document.querySelectorAll(".heart").length > 20) return;
+        const heart = document.createElement("div");
+        heart.className = "heart";
+        heart.textContent = "❤";
+        const size = 14 + Math.random() * 18;
+        const duration = 5 + Math.random() * 4;
+        heart.style.left = `${Math.random() * 100}vw`;
+        heart.style.fontSize = `${size}px`;
+        heart.style.animationDuration = `${duration}s`;
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), (duration + 0.2) * 1000);
+      }, 600);
+    }
+    
+    async function copyToClipboard(text) {
+        try {
+            await navigator.clipboard.writeText(text);
+            showToast("Link copied! 🔗");
+        } catch (err) {
+            const textArea = document.createElement("textarea");
+            textArea.value = text;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand("copy");
+            textArea.remove();
+            showToast("Link copied! 🔗");
+        }
+    }
+
+    giftClick.addEventListener("click", () => {
+      params.has("msg") ? show(reader) : show(writer);
+    });
+    document.getElementById("closeWriter").addEventListener("click", () => hide(writer));
+    document.getElementById("closeReader").addEventListener("click", () => hide(reader));
+    settingsBtn.addEventListener("click", () => show(settingsPage));
+    document.getElementById("closeSettings").addEventListener("click", () => hide(settingsPage));
+
+    document.getElementById("copyBtn").addEventListener("click", async () => {
+      const message = msgInput.value.trim();
+      if (!message) {
+        showToast("Please write a message first!");
+        return;
+      }
+      
+      const encodedMsg = encodeURIComponent(message);
+      let shareUrl = `${location.origin}${location.pathname}?msg=${encodedMsg}`;
+      
+      const selectedBg = localStorage.getItem("selectedAdminWallpaper");
+      
+      if (selectedBg && !selectedBg.startsWith("data:")) {
+        shareUrl += `&bg=${encodeURIComponent(selectedBg)}`;
+      } else if (selectedBg && selectedBg.startsWith("data:")) {
+          showToast("Local wallpaper cannot be shared.");
+      }
+      
+      await copyToClipboard(shareUrl);
+    });
+    
+    function handleAddFromGallery(e) {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        if (file.size > 500 * 1024) {
+            showToast("Warning: Large image may slow down performance.");
+        }
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            const result = event.target.result;
+            customWallpapers.push(result);
+            saveWallpapers();
+            setSelectedWallpaper(result);
+            showToast("Wallpaper Added! (Only for you)");
+        };
+        reader.readAsDataURL(file);
+        e.target.value = null;
+    }
+
+    function handleAddByUrl() {
+        const url = prompt("Please enter the direct image URL:", "https://");
+        if (url && (url.startsWith('http://') || url.startsWith('https://'))) {
+            customWallpapers.push(url);
+            saveWallpapers();
+            setSelectedWallpaper(url);
+            showToast("Wallpaper Added!");
+        } else if (url) {
+            showToast("Invalid URL. Please enter a valid image link.");
+        }
+    }
+
+    bgGalleryContainer.addEventListener("click", e => {
+      const index = e.target.dataset.index;
+      if (index === undefined) return;
+
+      if (e.target.classList.contains("bg-thumb")) {
+        setSelectedWallpaper(customWallpapers[index]);
+      }
+
+      if (e.target.classList.contains("remove-thumb")) {
+        if (confirm("Are you sure you want to remove this wallpaper?")) {
+          
+          const wasSelected = document.body.style.backgroundImage.includes(customWallpapers[index]);
+
+          customWallpapers.splice(index, 1);
+          saveWallpapers();
+          
+          if(wasSelected){
+            localStorage.removeItem("selectedAdminWallpaper");
+            document.body.style.backgroundImage = "";
+          }
+
+          renderWallpaperGallery();
+          showToast("Wallpaper Removed.");
+        }
+      }
+    });
+
+    resetBgBtn.addEventListener("click", () => {
+      localStorage.removeItem("selectedAdminWallpaper");
+      document.body.style.backgroundImage = "";
+      renderWallpaperGallery();
+      showToast("Background Reset.");
+    });
+
+    document.addEventListener("visibilitychange", () => {
+      document.hidden ? stopHearts() : startHearts();
+    });
+
+    initializePage();
+  </script>
+</body>
+</html>
